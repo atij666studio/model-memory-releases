@@ -119,6 +119,19 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+      - uses: actions/checkout@v4
+        with:
+          repository: atij666studio/model-memory
+          ref: ${{ inputs.ref }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+          persist-credentials: false
+          path: src
+      - name: User manual (PDF)
+        run: |
+          python3 src/scripts/build_manual.py
+          PDF="src/docs/manual/Model Memory Manual.pdf"
+          mkdir -p artifacts/manual
+          cp "$PDF" "artifacts/manual/ModelMemory-${{ needs.version.outputs.ver }}-User-Manual.pdf"
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.version.outputs.ver }}
